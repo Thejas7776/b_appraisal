@@ -110,8 +110,8 @@ export async function POST(request: Request) {
 
     const historyDecision =
       decision === "approve" ? "approved" : "returned_for_changes";
-    const nextStatus =
-      decision === "approve" ? "approved" : "returned_for_changes";
+ const nextStatus =
+  decision === "approve" ? "admin_review" : "returned_for_changes";
     const trimmedComments = comments.trim();
 
     const { data: priorHistory, error: historyLookupError } = await admin
