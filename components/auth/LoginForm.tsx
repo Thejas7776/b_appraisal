@@ -1,9 +1,10 @@
-
 "use client";
 
 import { useRef, useState } from "react";
+
 import { createClient } from "@/lib/supabase";
 import { motion, AnimatePresence } from "framer-motion";
+import PublicLoginHelpChat from "@/components/auth/PublicLoginHelpChat";
 
 const inputClass =
   "mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10";
@@ -64,7 +65,7 @@ export default function LoginForm() {
           setError(
             loadError instanceof Error
               ? loadError.message
-              : "Unable to load teams. Please try again."
+              : "Unable to load teams. Please try again.",
           );
         });
     }
@@ -117,7 +118,6 @@ export default function LoginForm() {
         return;
       }
 
-      // Step 1: Sign in with Supabase Auth.
       const { data: loginData, error: loginError } =
         await supabase.auth.signInWithPassword({
           email: email.trim().toLowerCase(),
@@ -130,7 +130,6 @@ export default function LoginForm() {
         return;
       }
 
-      // Step 2: Verify the signed-in user.
       const user = loginData.user;
 
       if (!user) {
@@ -139,7 +138,6 @@ export default function LoginForm() {
         return;
       }
 
-      // Step 3: Load the user's role and employment status from the server.
       const profileResponse = await fetch("/api/auth/profile", {
         cache: "no-store",
       });
@@ -148,7 +146,7 @@ export default function LoginForm() {
       if (!profileResponse.ok) {
         await supabase.auth.signOut();
         setError(
-          profileResult.error || "Unable to load your account profile."
+          profileResult.error || "Unable to load your account profile.",
         );
         return;
       }
@@ -171,7 +169,6 @@ export default function LoginForm() {
         return;
       }
 
-      // Step 4: Redirect according to the role stored in the database.
       const destinations: Record<string, string> = {
         admin: "/admin",
         hr: "/hr",
@@ -194,7 +191,7 @@ export default function LoginForm() {
       setError(
         error instanceof Error
           ? error.message
-          : "Something went wrong. Please try again."
+          : "Something went wrong. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -210,8 +207,7 @@ export default function LoginForm() {
       onTouchEnd={(e) => {
         if (touchStart.current === null) return;
 
-        const distance =
-          e.changedTouches[0].clientY - touchStart.current;
+        const distance = e.changedTouches[0].clientY - touchStart.current;
 
         if (distance < -90) changeMode("register");
         if (distance > 90) changeMode("login");
@@ -395,9 +391,7 @@ export default function LoginForm() {
                         ))}
                     </select>
                     {teamId &&
-                      !managers.some(
-                        (manager) => manager.team_id === teamId
-                      ) && (
+                      !managers.some((manager) => manager.team_id === teamId) && (
                         <span className="mt-2 block text-xs text-amber-700">
                           No active manager is configured for this team.
                           Contact HR to create your account.
@@ -518,6 +512,8 @@ export default function LoginForm() {
               </p>
             </motion.form>
           </AnimatePresence>
+
+          
         </div>
 
         <div className="border-t border-slate-100 bg-slate-50 px-6 py-4 text-center">
@@ -529,6 +525,7 @@ export default function LoginForm() {
           </p>
         </div>
       </section>
+      <PublicLoginHelpChat />
 
       <style jsx global>{`
         @keyframes blueprint {

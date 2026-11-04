@@ -38,16 +38,11 @@ export default function EmployeeAppraisal({
   const router = useRouter();
   const [assessment, setAssessment] = useState(selfAssessment ?? "");
   const ratingCategories = [
-  { key: "quality_of_work", label: "Quality of Work" },
-  { key: "productivity", label: "Productivity and Efficiency" },
-  { key: "deadlines", label: "Meeting Deadlines" },
-  { key: "technical_skills", label: "Job Knowledge and Technical Skills" },
-  { key: "communication", label: "Communication Skills" },
-  { key: "teamwork", label: "Teamwork and Collaboration" },
-  { key: "problem_solving", label: "Problem-Solving Ability" },
-  { key: "initiative", label: "Initiative and Ownership" },
-  { key: "adaptability", label: "Adaptability and Learning" },
-  { key: "attendance", label: "Attendance and Punctuality" },
+  { key: "quality_of_work", label: "Work Quality" },
+  { key: "productivity", label: "Productivity" },
+  { key: "communication", label: "Communication" },
+  { key: "teamwork", label: "Teamwork" },
+  { key: "attendance", label: "Discipline & Punctuality" },
 ];
 
 const [ratings, setRatings] = useState<Record<string, number>>(
@@ -190,7 +185,7 @@ const [ratings, setRatings] = useState<Record<string, number>>(
     Rate your performance honestly for this appraisal period.
   </p>
 
-  <div className="mt-5 space-y-5">
+<div className="mt-3 space-y-2">
     {ratingCategories.map((category) => (
       <fieldset
         key={category.key}
@@ -204,7 +199,7 @@ const [ratings, setRatings] = useState<Record<string, number>>(
           {[1, 2, 3, 4, 5].map((value) => (
             <label
               key={value}
-              className={`flex cursor-pointer flex-col items-center rounded-lg border p-2 text-sm transition ${
+              className={`flex cursor-pointer items-center justify-center gap-2 rounded-md border px-2 py-1 text-xs transition ${
                 ratings[category.key] === value
                   ? "border-blue-600 bg-blue-50 text-blue-700"
                   : "border-slate-200 hover:border-blue-300"
@@ -246,7 +241,7 @@ const [ratings, setRatings] = useState<Record<string, number>>(
             0
           ) / ratingCategories.length
         ).toFixed(2)
-      : "Complete all 10 ratings"}
+      : "Complete all 5 ratings"}
   </p>
 </section>
       <section className="rounded-xl border border-slate-200 bg-white p-5">

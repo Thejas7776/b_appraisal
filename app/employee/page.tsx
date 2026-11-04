@@ -161,8 +161,6 @@ export default async function EmployeePage() {
             description="Your current appraisal cycle"
           />
 
-          
-
           <StatCard
             title="Appraisal Status"
             value={appraisal?.status.replaceAll("_", " ") ?? "—"}

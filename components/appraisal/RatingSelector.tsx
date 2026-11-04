@@ -26,7 +26,7 @@ export default function RatingSelector({
         Performance rating
       </legend>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
+      <div className="grid grid-cols-5 gap-2">
         {ratings.map((rating) => {
           const selected = value === rating.value;
 

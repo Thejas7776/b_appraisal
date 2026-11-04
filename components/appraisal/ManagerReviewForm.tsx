@@ -17,7 +17,15 @@ export default function ManagerReviewForm({
   initialFeedback,
 }: ManagerReviewFormProps) {
   const router = useRouter();
-  const [rating, setRating] = useState(initialRating);
+const ratingCategories = [
+  { key: "quality_of_work", label: "Work Quality" },
+  { key: "productivity", label: "Productivity" },
+  { key: "communication", label: "Communication" },
+  { key: "teamwork", label: "Teamwork" },
+  { key: "attendance", label: "Discipline & Punctuality" },
+];
+
+const [ratings, setRatings] = useState<Record<string, number>>({});
   const [feedback, setFeedback] = useState(initialFeedback);
   const [decision, setDecision] = useState<"forward" | "return">("forward");
   const [error, setError] = useState("");
@@ -27,10 +35,10 @@ export default function ManagerReviewForm({
     event.preventDefault();
     setError("");
 
-    if (rating === null) {
-      setError("Select a performance rating before submitting.");
-      return;
-    }
+  if (ratingCategories.some((category) => !ratings[category.key])) {
+  setError("Please complete all five performance ratings.");
+  return;
+}
 
     setLoading(true);
 
@@ -38,7 +46,7 @@ export default function ManagerReviewForm({
       const response = await fetch("/api/manager/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ appraisalId, rating, feedback, decision }),
+        body: JSON.stringify({ appraisalId, ratings, feedback, decision }),
       });
       const result = await response.json();
 
@@ -59,8 +67,26 @@ export default function ManagerReviewForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-      <RatingSelector value={rating} onChange={setRating} disabled={loading} />
+    <form onSubmit={handleSubmit} className="mt-3 space-y-3">
+      <div className="space-y-3">
+  {ratingCategories.map((category) => (
+    <div key={category.key}>
+      <p className="mb-2 text-sm font-medium text-slate-700">
+        {category.label}
+      </p>
+      <RatingSelector
+        value={ratings[category.key] ?? null}
+        onChange={(value) =>
+          setRatings((previous) => ({
+            ...previous,
+            [category.key]: value,
+          }))
+        }
+        disabled={loading}
+      />
+    </div>
+  ))}
+</div>
       <label className="block text-sm font-medium text-slate-700">
         Manager feedback
         <textarea

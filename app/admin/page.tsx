@@ -1,4 +1,3 @@
-
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -9,7 +8,6 @@ import DashboardPage from "@/components/layout/DashboardPage";
 import StatCard from "@/components/dashboard/StatCard";
 import SectionCard from "@/components/dashboard/SectionCard";
 import StatusBadge from "@/components/dashboard/StatusBadge";
-
 
 export default async function AdminPage() {
   const currentUser = await getAuthenticatedProfile();
@@ -26,6 +24,7 @@ export default async function AdminPage() {
   }
 
   const admin = createAdminClient();
+
   const [
     employeeCount,
     teamCount,
@@ -37,7 +36,9 @@ export default async function AdminPage() {
       .select("id", { count: "exact", head: true })
       .eq("role", "employee")
       .eq("employment_status", "active"),
+
     admin.from("teams").select("id", { count: "exact", head: true }),
+
     admin
       .from("appraisals")
       .select("id", { count: "exact", head: true })
@@ -48,6 +49,7 @@ export default async function AdminPage() {
         "hr_review",
         "returned_for_changes",
       ]),
+
     admin
       .from("appraisals")
       .select("id", { count: "exact", head: true })
@@ -61,7 +63,7 @@ export default async function AdminPage() {
     pendingReviewCount.error,
   ].filter(Boolean);
 
-  if (dashboardErrors.length) {
+  if (dashboardErrors.length > 0) {
     console.error("Admin dashboard data loading errors:", dashboardErrors);
     throw new Error("Unable to load admin dashboard data.");
   }
@@ -122,6 +124,15 @@ export default async function AdminPage() {
             Counts reflect current active employee and appraisal records.
           </p>
         </SectionCard>
+
+        <div className="mt-6 flex justify-end">
+          <Link
+            href="/admin/tech-support"
+            className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            Tech Support
+          </Link>
+        </div>
       </DashboardPage>
     </DashboardLayout>
   );

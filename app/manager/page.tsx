@@ -38,8 +38,8 @@ export default async function ManagerPage() {
   const { data: appraisals, error: appraisalsError } = await admin
     .from("appraisals")
     .select(
-      "id, employee_id, cycle_id, self_assessment, status, submitted_at, manager_comments, overall_rating"
-    )
+  "id, employee_id, cycle_id, self_assessment, self_ratings, status, submitted_at, manager_comments, overall_rating"
+)
     .eq("manager_id", currentUser.user.id)
     .in("status", ["self_assessment_submitted", "manager_review"])
     .order("submitted_at", { ascending: true });
@@ -152,6 +152,33 @@ export default async function ManagerPage() {
                   <StatusBadge status={appraisal.status} />
                 </div>
 
+
+<div className="mt-4 rounded-lg border border-slate-200 p-4">
+  <h3 className="text-sm font-semibold text-slate-800">
+    Employee Self-Ratings
+  </h3>
+
+  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+    {[
+      { key: "quality_of_work", label: "Work Quality" },
+      { key: "productivity", label: "Productivity" },
+      { key: "communication", label: "Communication" },
+      { key: "teamwork", label: "Teamwork" },
+      { key: "attendance", label: "Discipline & Punctuality" },
+    ].map((item) => (
+      <div
+        key={item.key}
+        className="flex items-center justify-between rounded-md bg-slate-50 px-3 py-2 text-sm"
+      >
+        <span>{item.label}</span>
+        <strong>
+          {appraisal.self_ratings?.[item.key] ?? "Not rated"} / 5
+        </strong>
+      </div>
+    ))}
+  </div>
+</div>
+
                 <div className="mt-5 rounded-lg bg-slate-50 p-4">
                   <h3 className="text-sm font-semibold text-slate-800">
                     Employee self-assessment
@@ -161,34 +188,7 @@ export default async function ManagerPage() {
                   </p>
                 </div>
 
-                <div className="mt-5">
-                  <h3 className="text-sm font-semibold text-slate-800">
-                    Appraisal goals
-                  </h3>
-                  {goalsResult.data?.filter(
-                    (goal) => goal.appraisal_id === appraisal.id
-                  ).length ? (
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                      {goalsResult.data
-                        ?.filter((goal) => goal.appraisal_id === appraisal.id)
-                        .map((goal) => (
-                          <GoalCard
-                            key={goal.id}
-                            title={goal.goal_title}
-                            description={goal.goal_description}
-                            targetValue={goal.target_value}
-                            achievedValue={goal.achieved_value}
-                            unit={goal.measurement_unit}
-                            status={goal.status}
-                          />
-                        ))}
-                    </div>
-                  ) : (
-                    <p className="mt-2 text-sm text-slate-600">
-                      No goals have been entered.
-                    </p>
-                  )}
-                </div>
+                
 
                 <div className="mt-5">
                   <ManagerReviewForm

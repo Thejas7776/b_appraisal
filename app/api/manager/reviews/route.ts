@@ -18,14 +18,26 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { appraisalId, rating, feedback, decision } = body;
-    const numericRating = Number(rating);
+    const { appraisalId, ratings, feedback, decision } = body;
+    const numericRating = Number(ratings);
 
     if (
       typeof appraisalId !== "string" ||
-      !Number.isInteger(numericRating) ||
-      numericRating < 1 ||
-      numericRating > 5 ||
+      !ratings ||
+typeof ratings !== "object" ||
+Array.isArray(ratings) ||
+![
+  "quality_of_work",
+  "productivity",
+  "communication",
+  "teamwork",
+  "attendance",
+].every(
+  (key) =>
+    Number.isInteger(ratings[key]) &&
+    ratings[key] >= 1 &&
+    ratings[key] <= 5
+) ||
       typeof feedback !== "string" ||
       feedback.trim().length < 3 ||
       feedback.trim().length > 5000 ||
@@ -172,11 +184,20 @@ export async function POST(request: Request) {
     const { data: updatedAppraisal, error: updateError } = await admin
       .from("appraisals")
       .update({
-        manager_comments: feedback.trim(),
-        overall_rating: numericRating,
-        reviewed_at: new Date().toISOString(),
-        status: nextStatus,
-      })
+  manager_comments: feedback.trim(),
+  manager_ratings: ratings,
+ overall_rating: Math.round(
+  (
+    ratings.quality_of_work +
+    ratings.productivity +
+    ratings.communication +
+    ratings.teamwork +
+    ratings.attendance
+  ) / 5
+),
+  reviewed_at: new Date().toISOString(),
+  status: nextStatus,
+})
       .eq("id", appraisalId)
       .eq("manager_id", currentUser.user.id)
       .eq("status", appraisal.status)

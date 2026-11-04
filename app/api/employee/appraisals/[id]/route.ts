@@ -9,6 +9,11 @@ export async function PATCH(
   try {
     const currentUser = await getAuthenticatedProfile();
 
+    console.log("Employee submission auth check:", {
+  userId: currentUser?.user.id,
+  role: currentUser?.profile.role,
+  employmentStatus: currentUser?.profile.employment_status,
+});
     if (
       !currentUser ||
       currentUser.profile.role !== "employee" ||
@@ -29,13 +34,8 @@ export async function PATCH(
     const ratingKeys = [
   "quality_of_work",
   "productivity",
-  "deadlines",
-  "technical_skills",
   "communication",
   "teamwork",
-  "problem_solving",
-  "initiative",
-  "adaptability",
   "attendance",
 ];
 
@@ -52,7 +52,7 @@ const validRatings =
 
 if (submit && !validRatings) {
   return NextResponse.json(
-    { error: "Please provide a rating from 1 to 5 for all 10 categories." },
+    { error: "Please provide a rating from 1 to 5 for all 5 categories." },
     { status: 400 }
   );
 }
